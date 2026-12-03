@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Touti"
 include(":app")
+include(":shared")
  

@@ -4,7 +4,6 @@ plugins {
   alias(libs.plugins.androidApplication)
   alias(libs.plugins.kotlinCompose)
   alias(libs.plugins.ktfmt)
-  alias(libs.plugins.sonar)
   id("jacoco")
   alias(libs.plugins.gms)
 }
@@ -124,10 +123,6 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 sonar {
   properties {
-    property("sonar.projectKey", "touti-ma_android-app")
-    property("sonar.organization", "touti-ma")
-    property("sonar.projectName", "Touti")
-    property("sonar.host.url", "https://sonarcloud.io")
     // Comma-separated paths to the various directories containing the *.xml JUnit report files.
     // Each path may be absolute or relative to the project base directory.
     property(
@@ -156,6 +151,7 @@ fun DependencyHandlerScope.globalTestImplementation(dep: Any) {
 }
 
 dependencies {
+  implementation(project(":shared"))
   implementation(platform(libs.firebase.bom))
   implementation(libs.androidx.navigation.compose)
   implementation(libs.credentials)
@@ -256,9 +252,15 @@ tasks.register(name = "jacocoTestReport", type = JacocoReport::class) {
         exclude(fileFilter)
       }
 
+  // Code shared with iOS, exercised by the Android tests
+  val shared = rootProject.layout.projectDirectory.dir("shared")
+  val sharedTree = fileTree(shared.dir("build/classes/kotlin/android/main")) { exclude(fileFilter) }
+
   val mainSrc = "${project.layout.projectDirectory}/src/main/java"
-  sourceDirectories.setFrom(files(mainSrc))
-  classDirectories.setFrom(files(debugTree))
+  sourceDirectories.setFrom(
+      files(mainSrc, shared.dir("src/commonMain/kotlin"), shared.dir("src/androidMain/kotlin"))
+  )
+  classDirectories.setFrom(files(debugTree, sharedTree))
   executionData.setFrom(
       fileTree(project.layout.buildDirectory.get()) {
         include("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
