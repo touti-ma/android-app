@@ -41,6 +41,8 @@ kotlin {
   }
 }
 
+dependencyLocking { lockAllConfigurations() }
+
 sonar {
   properties {
     property(
