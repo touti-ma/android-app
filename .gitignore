@@ -1,6 +1,9 @@
 # Android Studio
-/.idea/
+.idea/
 *.iml
+
+# VS Code
+.vscode/
 
 # Gradle & Kotlin
 .gradle/
@@ -9,6 +12,22 @@ build/
 
 # Local machine config (SDK path)
 local.properties
+
+# Secrets: signing keys, env files, Firebase service accounts
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+
+# Signed builds exported by Android Studio
+/app/release/
+*.apk
+*.aab
 
 # Firebase emulator
 .firebase/
@@ -19,6 +38,9 @@ local.properties
 
 # Xcode
 xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
 
 # Android studio automatically generated
 /captures
@@ -27,3 +49,5 @@ xcuserdata/
 
 # Agent plugins' files
 /graphify-out
+.claude/worktrees/
+.claude/settings.local.json

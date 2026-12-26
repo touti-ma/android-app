@@ -14,6 +14,8 @@ kotlin {
     compileSdk = 37
     minSdk = 28
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    // Runs commonTest on the JVM (testAndroidHostTest)
+    withHostTest { enableCoverage = true }
   }
 
   // Framework consumed by the Xcode project in iosApp/
@@ -30,10 +32,11 @@ kotlin {
       api(libs.cmp.foundation)
       api(libs.cmp.material3)
       api(libs.cmp.ui)
-      // Same version as the AndroidX lifecycle of :app, otherwise iOS gets two copies
+      // Keep in step with the AndroidX lifecycle version used by :app
       api(libs.cmp.lifecycle.runtime.compose)
       api(libs.cmp.lifecycle.viewmodel.compose)
     }
+    commonTest.dependencies { implementation(libs.kotlin.test) }
     androidMain.dependencies { implementation(libs.androidx.core.ktx) }
   }
 }
@@ -44,7 +47,8 @@ sonar {
         "sonar.sources",
         listOf("src/commonMain/kotlin", "src/androidMain/kotlin", "src/iosMain/kotlin"),
     )
-    // Coverage comes from the tests of :app
+    property("sonar.tests", "src/commonTest/kotlin")
+    // The report of :app also covers this module
     property(
         "sonar.coverage.jacoco.xmlReportPaths",
         "${rootProject.projectDir}/app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml",

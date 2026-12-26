@@ -49,6 +49,16 @@ jobs:
             app/build/outputs
           if-no-files-found: error
 
+      - name: Upload shared unit build outputs
+        uses: actions/upload-artifact@v6
+        with:
+          name: shared-unit-outputs
+          path: |
+            shared/build/reports
+            shared/build/test-results
+            shared/build/outputs/unit_test_code_coverage
+          if-no-files-found: error
+
   instrumented:
     name: Instrumented tests
     runs-on: ubuntu-latest
@@ -154,6 +164,9 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Run the shared tests on the simulator
+        run: sh ./gradlew :shared:iosSimulatorArm64Test
+
   sonar:
     name: Sonar analysis
     needs: [unit, instrumented]
@@ -184,6 +197,12 @@ jobs:
           pattern: "*-artifacts"
           path: app/build
           merge-multiple: true
+
+      - name: Download shared unit build outputs
+        uses: actions/download-artifact@v6
+        with:
+          name: shared-unit-outputs
+          path: shared/build
 
       - name: Generate Coverage Report
         env:

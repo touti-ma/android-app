@@ -225,7 +225,7 @@ tasks.register(name = "jacocoTestReport", type = JacocoReport::class) {
   group = "verification"
   description = "Generates the Jacoco code coverage report for the debug build."
   dependsOn("compileDebugKotlin")
-  mustRunAfter("testDebugUnitTest", "connectedDebugAndroidTest")
+  mustRunAfter("testDebugUnitTest", "connectedDebugAndroidTest", ":shared:testAndroidHostTest")
 
   reports {
     xml.required = true
@@ -252,7 +252,7 @@ tasks.register(name = "jacocoTestReport", type = JacocoReport::class) {
         exclude(fileFilter)
       }
 
-  // Code shared with iOS, exercised by the Android tests
+  // Code shared with iOS, exercised by the tests of :app and by its own commonTest
   val shared = rootProject.layout.projectDirectory.dir("shared")
   val sharedTree = fileTree(shared.dir("build/classes/kotlin/android/main")) { exclude(fileFilter) }
 
@@ -265,6 +265,9 @@ tasks.register(name = "jacocoTestReport", type = JacocoReport::class) {
       fileTree(project.layout.buildDirectory.get()) {
         include("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
         include("outputs/code_coverage/debugAndroidTest/connected/*/coverage.ec")
-      }
+      },
+      fileTree(shared.dir("build")) {
+        include("outputs/unit_test_code_coverage/androidHostTest/testAndroidHostTest.exec")
+      },
   )
 }
