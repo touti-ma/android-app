@@ -1,4 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
+// Locks the versions of the build plugins, the only dependencies of the root project
+buildscript { configurations.classpath { resolutionStrategy.activateDependencyLocking() } }
+
 plugins {
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidKmpLibrary) apply false
@@ -9,6 +12,8 @@ plugins {
     alias(libs.plugins.gms) apply false
     alias(libs.plugins.sonar)
 }
+
+dependencyLocking { lockAllConfigurations() }
 
 // Applied at the root so that both :app and :shared are analysed
 sonar {
