@@ -12,6 +12,11 @@ on:
       - synchronize
       - reopened
 
+# A new push on a PR cancels the run of the previous one
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   unit:
     name: Unit checks
@@ -32,12 +37,27 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
+      # Robolectric downloads its Android jars at test time, outside of the Gradle cache
+      - name: Robolectric cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-
+
       - name: Check and assemble
-        run: ./gradlew check assemble --parallel --build-cache
+        # The iOS half of :shared is built by the ios job, the release build by the release job
+        run: >
+          ./gradlew :app:check :app:assembleDebug
+          :shared:ktfmtCheck :shared:testAndroidHostTest :shared:assembleAndroidMain
+          --parallel --build-cache
 
       - name: Upload unit build outputs
         uses: actions/upload-artifact@v6
@@ -57,6 +77,35 @@ jobs:
             shared/build/reports
             shared/build/test-results
             shared/build/outputs/unit_test_code_coverage
+          if-no-files-found: error
+
+  release:
+    name: Release build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      - name: Assemble the minified release
+        run: sh ./gradlew :app:assembleRelease --parallel --build-cache
+
+      - name: Upload release build outputs
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-outputs
+          path: app/build/outputs
           if-no-files-found: error
 
   instrumented:
@@ -84,6 +133,9 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
 
       - name: AVD cache
         uses: actions/cache@v6
@@ -154,6 +206,17 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
+
+      # Kotlin/Native compiler, outside of the Gradle cache
+      - name: Kotlin/Native cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
 
       - name: Build for the simulator
         run: |
@@ -165,7 +228,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Run the shared tests on the simulator
-        run: sh ./gradlew :shared:iosSimulatorArm64Test
+        run: sh ./gradlew :shared:iosSimulatorArm64Test :shared:compileKotlinIosArm64 --parallel --build-cache
 
   sonar:
     name: Sonar analysis
@@ -187,6 +250,9 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
