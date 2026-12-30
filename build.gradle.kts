@@ -15,7 +15,7 @@ plugins {
 
 dependencyLocking { lockAllConfigurations() }
 
-// Applied at the root so that both :app and :shared are analysed
+// Applied at the root so that both :androidApp and :shared are analysed
 sonar {
     properties {
         property("sonar.projectKey", "touti-ma_android-app")

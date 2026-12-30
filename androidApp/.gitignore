@@ -1,5 +1,5 @@
 ./idea
 
 /build
-/app/build
+/androidApp/build
 local.properties

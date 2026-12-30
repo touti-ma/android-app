@@ -25,7 +25,7 @@ local.properties
 *firebase-adminsdk*.json
 
 # Signed builds exported by Android Studio
-/app/release/
+/androidApp/release/
 *.apk
 *.aab
 

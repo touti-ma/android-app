@@ -247,7 +247,7 @@ tasks.register(name = "jacocoTestReport", type = JacocoReport::class) {
         exclude(fileFilter)
       }
 
-  // Code shared with iOS, exercised by the tests of :app and by its own commonTest
+  // Code shared with iOS, exercised by the tests of :androidApp and by its own commonTest
   val shared = rootProject.layout.projectDirectory.dir("shared")
   val sharedTree = fileTree(shared.dir("build/classes/kotlin/android/main")) { exclude(fileFilter) }
 
