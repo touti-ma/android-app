@@ -57,7 +57,7 @@ jobs:
           restore-keys: robolectric-
 
       - name: Check and assemble
-        # The release build is built by the release job
+        # The iOS half of :shared is built by the ios job, the release build by the release job
         run: >
           ./gradlew :app:check :app:assembleDebug
           :shared:ktfmtCheck :shared:testAndroidHostTest :shared:assembleAndroidMain
@@ -193,6 +193,46 @@ jobs:
             app/build/test-results
             app/build/outputs
           if-no-files-found: error
+
+  ios:
+    name: iOS build
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
+
+      # Kotlin/Native compiler, outside of the Gradle cache
+      - name: Kotlin/Native cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      - name: Build for the simulator
+        run: |
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run the shared tests on the simulator
+        run: sh ./gradlew :shared:iosSimulatorArm64Test :shared:compileKotlinIosArm64 --parallel --build-cache
 
   sonar:
     name: Sonar analysis

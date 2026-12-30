@@ -18,6 +18,14 @@ kotlin {
     withHostTest { enableCoverage = true }
   }
 
+  // Framework consumed by the Xcode project in iosApp/
+  listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+    target.binaries.framework {
+      baseName = "Shared"
+      isStatic = true
+    }
+  }
+
   sourceSets {
     commonMain.dependencies {
       api(libs.cmp.runtime)
@@ -37,7 +45,10 @@ dependencyLocking { lockAllConfigurations() }
 
 sonar {
   properties {
-    property("sonar.sources", listOf("src/commonMain/kotlin", "src/androidMain/kotlin"))
+    property(
+        "sonar.sources",
+        listOf("src/commonMain/kotlin", "src/androidMain/kotlin", "src/iosMain/kotlin"),
+    )
     property("sonar.tests", "src/commonTest/kotlin")
     // The report of :app also covers this module
     property(
