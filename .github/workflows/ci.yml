@@ -53,13 +53,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'androidApp/src/test/resources/robolectric.properties') }}
           restore-keys: robolectric-
 
       - name: Check and assemble
         # The iOS half of :shared is built by the ios job, the release build by the release job
         run: >
-          ./gradlew :app:check :app:assembleDebug
+          ./gradlew :androidApp:check :androidApp:assembleDebug
           :shared:ktfmtCheck :shared:testAndroidHostTest :shared:assembleAndroidMain
           --parallel --build-cache
 
@@ -68,9 +68,9 @@ jobs:
         with:
           name: unit-artifacts
           path: |
-            app/build/reports
-            app/build/test-results
-            app/build/outputs
+            androidApp/build/reports
+            androidApp/build/test-results
+            androidApp/build/outputs
           if-no-files-found: error
 
       - name: Upload shared unit build outputs
@@ -103,13 +103,13 @@ jobs:
           cache-read-only: false
 
       - name: Assemble the minified release
-        run: sh ./gradlew :app:assembleRelease --parallel --build-cache
+        run: sh ./gradlew :androidApp:assembleRelease --parallel --build-cache
 
       - name: Upload release build outputs
         uses: actions/upload-artifact@v6
         with:
           name: release-outputs
-          path: app/build/outputs
+          path: androidApp/build/outputs
           if-no-files-found: error
 
   instrumented:
@@ -189,9 +189,9 @@ jobs:
         with:
           name: instrumented-artifacts
           path: |
-            app/build/reports
-            app/build/test-results
-            app/build/outputs
+            androidApp/build/reports
+            androidApp/build/test-results
+            androidApp/build/outputs
           if-no-files-found: error
 
   ios:
@@ -265,7 +265,7 @@ jobs:
         uses: actions/download-artifact@v6
         with:
           pattern: "*-artifacts"
-          path: app/build
+          path: androidApp/build
           merge-multiple: true
 
       - name: Download shared unit build outputs

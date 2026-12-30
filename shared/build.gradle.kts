@@ -32,7 +32,7 @@ kotlin {
       api(libs.cmp.foundation)
       api(libs.cmp.material3)
       api(libs.cmp.ui)
-      // Keep in step with the AndroidX lifecycle version used by :app
+      // Keep in step with the AndroidX lifecycle version used by :androidApp
       api(libs.cmp.lifecycle.runtime.compose)
       api(libs.cmp.lifecycle.viewmodel.compose)
     }
@@ -50,10 +50,10 @@ sonar {
         listOf("src/commonMain/kotlin", "src/androidMain/kotlin", "src/iosMain/kotlin"),
     )
     property("sonar.tests", "src/commonTest/kotlin")
-    // The report of :app also covers this module
+    // The report of :androidApp also covers this module
     property(
         "sonar.coverage.jacoco.xmlReportPaths",
-        "${rootProject.projectDir}/app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml",
+        "${rootProject.projectDir}/androidApp/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml",
     )
   }
 }
