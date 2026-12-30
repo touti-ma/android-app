@@ -2,6 +2,10 @@ name: Build Android APK
 
 on: workflow_dispatch
 
+# The jobs only need to read the code
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build APK
@@ -18,7 +22,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle cache
-        uses: gradle/gradle-build-action@v3
+        uses: gradle/gradle-build-action@ac2d340dc04d9e1113182899e983b5400c17cda1 # v3.5.0
 
       - name: Decode signing keystore
         env:
