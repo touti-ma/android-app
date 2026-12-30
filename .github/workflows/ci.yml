@@ -58,7 +58,10 @@ jobs:
 
       - name: Check and assemble
         # The release build is built by the release job
-        run: ./gradlew :app:check :app:assembleDebug --parallel --build-cache
+        run: >
+          ./gradlew :app:check :app:assembleDebug
+          :shared:ktfmtCheck :shared:testAndroidHostTest :shared:assembleAndroidMain
+          --parallel --build-cache
 
       - name: Upload unit build outputs
         uses: actions/upload-artifact@v6
@@ -68,6 +71,16 @@ jobs:
             app/build/reports
             app/build/test-results
             app/build/outputs
+          if-no-files-found: error
+
+      - name: Upload shared unit build outputs
+        uses: actions/upload-artifact@v6
+        with:
+          name: shared-unit-outputs
+          path: |
+            shared/build/reports
+            shared/build/test-results
+            shared/build/outputs/unit_test_code_coverage
           if-no-files-found: error
 
   release:
@@ -214,6 +227,12 @@ jobs:
           pattern: "*-artifacts"
           path: app/build
           merge-multiple: true
+
+      - name: Download shared unit build outputs
+        uses: actions/download-artifact@v6
+        with:
+          name: shared-unit-outputs
+          path: shared/build
 
       - name: Generate Coverage Report
         env:
