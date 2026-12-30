@@ -12,6 +12,11 @@ on:
       - synchronize
       - reopened
 
+# A new push on a PR cancels the run of the previous one
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 # The jobs only need to read the code
 permissions:
   contents: read
@@ -36,12 +41,24 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
+      # Robolectric downloads its Android jars at test time, outside of the Gradle cache
+      - name: Robolectric cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', 'app/src/test/resources/robolectric.properties') }}
+          restore-keys: robolectric-
+
       - name: Check and assemble
-        run: ./gradlew check assemble --parallel --build-cache
+        # The release build is built by the release job
+        run: ./gradlew :app:check :app:assembleDebug --parallel --build-cache
 
       - name: Upload unit build outputs
         uses: actions/upload-artifact@v6
@@ -51,6 +68,35 @@ jobs:
             app/build/reports
             app/build/test-results
             app/build/outputs
+          if-no-files-found: error
+
+  release:
+    name: Release build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: false
+
+      - name: Assemble the minified release
+        run: sh ./gradlew :app:assembleRelease --parallel --build-cache
+
+      - name: Upload release build outputs
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-outputs
+          path: app/build/outputs
           if-no-files-found: error
 
   instrumented:
@@ -78,6 +124,9 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
 
       - name: AVD cache
         uses: actions/cache@v6
@@ -152,6 +201,9 @@ jobs:
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # By default only main writes the cache, so every push on a PR would start cold
+          cache-read-only: false
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
