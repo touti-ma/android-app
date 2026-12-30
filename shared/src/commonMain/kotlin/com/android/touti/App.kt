@@ -1,6 +1,7 @@
 package com.android.touti
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,7 +21,8 @@ fun App(platformName: String) {
         modifier = Modifier.fillMaxSize().semantics { testTag = C.Tag.main_screen_container },
         color = MaterialTheme.colorScheme.background,
     ) {
-      Greeting(platformName)
+      // The background goes behind the system bars, the content stays clear of them
+      Greeting(platformName, Modifier.safeDrawingPadding())
     }
   }
 }

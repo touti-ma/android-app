@@ -36,7 +36,7 @@ fun ToutiTheme(
   val colorScheme =
       (if (dynamicColor) dynamicColorScheme(darkTheme) else null)
           ?: if (darkTheme) DarkColorScheme else LightColorScheme
-  SystemBarsEffect(colorScheme, darkTheme)
+  SystemBarsEffect(darkTheme)
 
   MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
 }
