@@ -4,9 +4,23 @@ buildscript { configurations.classpath { resolutionStrategy.activateDependencyLo
 
 plugins {
     alias(libs.plugins.androidApplication) apply false
+    alias(libs.plugins.androidKmpLibrary) apply false
+    alias(libs.plugins.kotlinMultiplatform) apply false
+    alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.kotlinCompose) apply false
     alias(libs.plugins.ktfmt) apply false
     alias(libs.plugins.gms) apply false
+    alias(libs.plugins.sonar)
 }
 
 dependencyLocking { lockAllConfigurations() }
+
+// Applied at the root so that both :app and :shared are analysed
+sonar {
+    properties {
+        property("sonar.projectKey", "touti-ma_android-app")
+        property("sonar.organization", "touti-ma")
+        property("sonar.projectName", "Touti")
+        property("sonar.host.url", "https://sonarcloud.io")
+    }
+}
