@@ -11,4 +11,4 @@ internal actual fun dynamicColorScheme(darkTheme: Boolean): ColorScheme? = null
 
 @Suppress("kotlin:S1172")
 @Composable
-internal actual fun SystemBarsEffect(colorScheme: ColorScheme, darkTheme: Boolean) = Unit
+internal actual fun SystemBarsEffect(darkTheme: Boolean) = Unit
