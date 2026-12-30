@@ -132,7 +132,7 @@ sonar {
     // Each path may be absolute or relative to the project base directory.
     property(
         "sonar.junit.reportPaths",
-        "${project.layout.buildDirectory.get()}/test-results/testDebugunitTest/",
+        "${project.layout.buildDirectory.get()}/test-results/testDebugUnitTest/",
     )
     // Paths to xml files with Android Lint issues. If the main flavor is changed, this file
     // will
@@ -156,58 +156,53 @@ fun DependencyHandlerScope.globalTestImplementation(dep: Any) {
 }
 
 dependencies {
-  implementation(platform(libs.firebase.bom))
-  implementation(libs.androidx.navigation.compose)
-  implementation(libs.credentials)
-  implementation(libs.credentials.play.services.auth)
-  implementation(libs.firebase.firestore)
-  implementation(libs.firebase.storage)
-  implementation(libs.googleid)
+  // ------------- App ------------------
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.core.splashscreen)
   implementation(libs.androidx.appcompat)
-  implementation(libs.firebase.auth)
-  implementation(libs.material)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.androidx.navigation.compose)
+  implementation(libs.androidx.preference.ktx)
+  implementation(libs.material)
+  // Firebase and Google sign-in
+  implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.auth)
+  implementation(libs.firebase.firestore)
+  implementation(libs.firebase.storage)
+  implementation(libs.credentials)
+  implementation(libs.credentials.play.services.auth)
+  implementation(libs.googleid)
+  // Jetpack Compose
   implementation(platform(libs.compose.bom))
-  testImplementation(libs.junit)
-  testImplementation(libs.mockk)
-  testImplementation(libs.kotlinx.coroutines.test)
-  globalTestImplementation(libs.androidx.junit)
-  globalTestImplementation(libs.androidx.espresso.core)
-
-  // ------------- Jetpack Compose ------------------
-  val composeBom = platform(libs.compose.bom)
-  implementation(composeBom)
-  globalTestImplementation(composeBom)
-
   implementation(libs.compose.ui)
   implementation(libs.compose.ui.graphics)
   implementation(libs.compose.material.icons.extended)
-  androidTestImplementation(libs.mockk.android)
-  // Settings
-  implementation(libs.androidx.preference.ktx)
-  // Material Design 3
   implementation(libs.compose.material3)
-  // Integration with activities
   implementation(libs.compose.activity)
-  // Integration with ViewModels
   implementation(libs.compose.viewmodel)
-  // Android Studio Preview support
   implementation(libs.compose.preview)
-  debugImplementation(libs.compose.tooling)
-  // UI Tests
-  globalTestImplementation(libs.compose.test.junit)
-  debugImplementation(libs.compose.test.manifest)
-  testImplementation(libs.mockk)
 
-  // --------- Kaspresso test framework ----------
+  // ------------- Debug tools ------------------
+  debugImplementation(libs.compose.tooling)
+  debugImplementation(libs.compose.test.manifest)
+
+  // ------------- Unit tests ------------------
+  testImplementation(libs.junit)
+  testImplementation(libs.mockk)
+  testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.robolectric)
+
+  // ------------- Instrumented tests ------------------
+  androidTestImplementation(libs.mockk.android)
+
+  // ------------- Unit and instrumented tests ------------------
+  globalTestImplementation(platform(libs.compose.bom))
+  globalTestImplementation(libs.compose.test.junit)
+  globalTestImplementation(libs.androidx.junit)
+  globalTestImplementation(libs.androidx.espresso.core)
   globalTestImplementation(libs.kaspresso)
   globalTestImplementation(libs.kaspresso.compose)
-
-  // ----------       Robolectric     ------------
-  testImplementation(libs.robolectric)
 }
 
 dependencyLocking { lockAllConfigurations() }
