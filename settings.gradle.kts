@@ -7,8 +7,7 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        // Google's mirror of Maven Central, tried first: Maven Central rate-limits CI runners (429).
-        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        maven { url = uri(providers.gradleProperty("mavenCentralMirrorUrl").get()) }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -17,7 +16,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        maven { url = uri(providers.gradleProperty("mavenCentralMirrorUrl").get()) }
         mavenCentral()
     }
 }
