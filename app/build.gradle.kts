@@ -218,6 +218,12 @@ tasks.withType<Test> {
     isIncludeNoLocationClasses = true
     excludes = listOf("jdk.internal.*")
   }
+  // Robolectric downloads its Android jars by itself. Maven Central rate-limits the CI, so use
+  // Google's mirror of it.
+  systemProperty(
+      "robolectric.dependency.repo.url",
+      "https://maven-central.storage-download.googleapis.com/maven2",
+  )
 }
 
 tasks.register(name = "jacocoTestReport", type = JacocoReport::class) {
