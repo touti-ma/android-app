@@ -22,5 +22,7 @@ sonar {
         property("sonar.organization", "touti-ma")
         property("sonar.projectName", "Touti")
         property("sonar.host.url", "https://sonarcloud.io")
+        // iOS code cannot be covered by the Android tests
+        property("sonar.coverage.exclusions", "**/iosMain/**")
     }
 }

@@ -36,6 +36,12 @@ local.properties
 # macOS
 .DS_Store
 
+# Xcode
+xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+
 # Android studio automatically generated
 /captures
 .externalNativeBuild
